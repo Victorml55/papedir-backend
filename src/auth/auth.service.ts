@@ -290,8 +290,33 @@ export class AuthService {
   /** Siempre responde igual, exista o no el correo, para no revelar qué cuentas existen. */
   async solicitarRecuperacion(email: string) {
     const u = await this.usuarios.findOneBy({ email: email.toLowerCase().trim() });
-    // Las cuentas de Firebase recuperan su contraseña con Firebase (sendPasswordResetEmail).
-    if (u && !u.firebaseUid && u.estado !== 'eliminado' && u.estado !== 'baneado') await this.enviarCodigo(u, 'recuperar_password');
+    if (!u || u.estado === 'eliminado' || u.estado === 'baneado') return;
+    if (!u.firebaseUid) {
+      await this.enviarCodigo(u, 'recuperar_password');
+      return;
+    }
+    // Cuenta de Firebase: la contraseña vive en Firebase. Se manda su enlace (o, si entra con Google/GitHub,
+    // se le explica con qué botón entrar) por el mismo correo de PaPedir, con el mismo límite por hora.
+    if (!(await this.apartarEnvio(u, 'recuperar_password'))) return;
+    if (u.proveedor && u.proveedor !== 'password') {
+      await this.correo.sinContrasena(u.email, u.nombre, u.proveedor);
+      return;
+    }
+    const enlace = await this.firebase.enlaceRestablecer(u.email);
+    if (enlace) await this.correo.enlaceRecuperacion(u.email, u.nombre, enlace);
+  }
+
+  /**
+   * Cuenta el envío contra el límite de correos por hora sin dejar un código que se pueda usar.
+   * false si ya llegó al límite.
+   */
+  private async apartarEnvio(u: Usuario, proposito: Proposito) {
+    const recientes = await this.codigos.countBy({ usuarioId: u.id, proposito, creadoEn: MoreThan(new Date(Date.now() - 3600000)) });
+    if (recientes >= R.codigosPorHora) return false;
+    await this.codigos.insert({
+      usuarioId: u.id, proposito, codigoHash: randomBytes(32).toString('hex'), expiraEn: new Date(), usadoEn: new Date(),
+    });
+    return true;
   }
 
   async restablecer(email: string, codigo: string, password: string) {

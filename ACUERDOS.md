@@ -221,7 +221,7 @@ La lista completa está en el schema `Error` de `openapi.yaml`. Todos los valore
 - Un interceptor de `dio` en `core` agrega el token y maneja el refresh automáticamente.
 - Después del login se registra el token de FCM con `PUT /usuarios/me/dispositivo`.
 - El registro envía `aceptoTerminos: true` después de mostrar las ligas de `GET /legal`. Si `usuario.terminosPendientes` es `true`, la app pide aceptar los nuevos con `POST /usuarios/me/terminos`.
-- Cuentas (las 3 apps): cerrar sesión en todos lados y eliminar cuenta (`DELETE /usuarios/me` con `{ idToken }`). Las tiendas de Apple y Google exigen poder eliminar la cuenta desde la app. Contraseña, verificación del correo y recuperación se hacen con el SDK de Firebase (sección 13); las rutas `/auth/recuperar`, `/auth/verificar-correo` y `PUT /usuarios/me/password` son para cuentas de PaPedir (la web) y a las cuentas de Firebase les responden `CUENTA_FIREBASE`.
+- Cuentas (las 3 apps): cerrar sesión en todos lados y eliminar cuenta (`DELETE /usuarios/me` con `{ idToken }`). Las tiendas de Apple y Google exigen poder eliminar la cuenta desde la app. Contraseña, verificación del correo y recuperación se hacen con el SDK de Firebase (sección 13); las rutas `/auth/verificar-correo` y `PUT /usuarios/me/password` son para cuentas de PaPedir (la web) y a las cuentas de Firebase les responden `CUENTA_FIREBASE`. `POST /auth/recuperar` sí sirve para todas: a una cuenta de Firebase con correo le manda por correo el enlace de Firebase para crear la contraseña nueva (sin código), y a una de Google o GitHub le explica con qué botón entrar.
 
 ### Sucursales (App Tienda)
 

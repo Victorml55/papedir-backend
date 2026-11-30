@@ -1313,9 +1313,20 @@ describe('PaPedir API', () => {
     it('las cuentas de Firebase manejan contraseña y correo en Firebase', async () => {
       expect((await api('put', '/usuarios/me/password', 'google', { actual: 'x', nueva: 'OtraClave2026' }).expect(409)).body.error).toBe('CUENTA_FIREBASE');
       expect((await api('post', '/auth/verificar-correo/reenviar', 'ligar').expect(409)).body.error).toBe('CUENTA_FIREBASE');
-      const antes = app.get(CorreoService).enviados.length;
+      const enviados = app.get(CorreoService).enviados;
+      // Google/GitHub: no tienen contraseña; el correo le dice con qué botón entrar.
       await api('post', '/auth/recuperar', undefined, { email: 'ana.google@gmail.com' }).expect(204);
-      expect(app.get(CorreoService).enviados.length).toBe(antes);
+      expect(enviados.at(-1)).toMatchObject({ para: 'ana.google@gmail.com', asunto: 'Tu cuenta de PaPedir entra con Google' });
+      // Correo de Firebase: le llega el enlace de Firebase para crear la contraseña nueva.
+      const fb = app.get(FirebaseService);
+      fb.enlaceRestablecer = async (email: string) => `https://papedir.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=X&email=${email}`;
+      await api('post', '/auth/recuperar', undefined, { email: 'ligar@prueba.test' }).expect(204);
+      expect(enviados.at(-1).para).toBe('ligar@prueba.test');
+      expect(enviados.at(-1).texto).toContain('mode=resetPassword');
+      // Mismo límite de 3 por hora que los códigos.
+      const antes = enviados.length;
+      for (let i = 0; i < 3; i++) await api('post', '/auth/recuperar', undefined, { email: 'ligar@prueba.test' }).expect(204);
+      expect(enviados.length).toBe(antes + 2);
     });
 
     it('elimina la cuenta confirmando con su token de Firebase', async () => {

@@ -82,6 +82,34 @@ export class CorreoService {
     ].join('\n');
     return this.enviar({ para, asunto, texto });
   }
+
+  /** Cuenta de correo de Firebase: el enlace de Firebase para crear una contraseña nueva. */
+  enlaceRecuperacion(para: string, nombre: string, enlace: string) {
+    const texto = [
+      `Hola ${nombre.split(' ')[0]}:`,
+      '',
+      'Para crear una contraseña nueva, abre este enlace:',
+      '',
+      enlace,
+      '',
+      'Después vuelve a la app e inicia sesión con tu correo y tu contraseña nueva. No necesitas escribir ningún código.',
+      'Si tú no lo pediste, ignora este correo: tu contraseña no cambia.',
+    ].join('\n');
+    return this.enviar({ para, asunto: 'Crea tu contraseña nueva de PaPedir', texto });
+  }
+
+  /** Cuenta de Google o GitHub: no tiene contraseña de PaPedir; se le dice con qué botón entrar. */
+  sinContrasena(para: string, nombre: string, proveedor: string) {
+    const conQue = proveedor === 'google.com' ? 'Google' : proveedor === 'github.com' ? 'GitHub' : proveedor;
+    const texto = [
+      `Hola ${nombre.split(' ')[0]}:`,
+      '',
+      `Pediste recuperar tu contraseña, pero tu cuenta de PaPedir entra con ${conQue}, así que no tiene contraseña propia.`,
+      '',
+      `Abre la app y toca "Continuar con ${conQue}". Si olvidaste la contraseña de ${conQue}, recupérala desde ${conQue}.`,
+    ].join('\n');
+    return this.enviar({ para, asunto: `Tu cuenta de PaPedir entra con ${conQue}`, texto });
+  }
 }
 
 /** "PaPedir <hola@x.com>" → { nombre: 'PaPedir', email: 'hola@x.com' }; un correo suelto también vale. */
@@ -100,7 +128,9 @@ function plantilla(asunto: string, texto: string) {
     .map((p) =>
       /^\d{6}$/.test(p.trim())
         ? `<p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#0057C2;margin:24px 0">${p.trim()}</p>`
-        : `<p style="margin:0 0 12px">${escapar(p).replace(/\n/g, '<br>')}</p>`,
+        : /^https?:\/\/\S+$/.test(p.trim())
+          ? `<p style="margin:24px 0"><a href="${escapar(p.trim())}" style="display:inline-block;background:#0057C2;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px">Crear contraseña nueva</a></p>`
+          : `<p style="margin:0 0 12px">${escapar(p).replace(/\n/g, '<br>')}</p>`,
     )
     .join('');
   return `<!doctype html><html lang="es"><body style="margin:0;background:#F5F7FA;font-family:Inter,Arial,sans-serif;color:#1C2430">

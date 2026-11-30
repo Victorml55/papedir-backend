@@ -256,7 +256,11 @@ paths:
       summary: Pedir un código para restablecer la contraseña
       description: |
         Envía al correo un código de 6 dígitos que vence en 15 minutos. Siempre responde 204, exista o no
-        el correo, para no revelar qué correos están registrados. Máximo 3 códigos por hora por cuenta.
+        el correo, para no revelar qué correos están registrados. Máximo 3 correos por hora por cuenta.
+
+        Cuentas de Firebase: con correo y contraseña (proveedor `password`) reciben el enlace de Firebase
+        para crear la contraseña nueva (no hay código; después inician sesión con Firebase). Las de Google
+        o GitHub reciben un correo que les dice con qué botón entrar, porque no tienen contraseña propia.
       security: []
       requestBody:
         required: true
