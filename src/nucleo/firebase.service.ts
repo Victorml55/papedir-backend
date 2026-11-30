@@ -59,6 +59,20 @@ export class FirebaseService {
     }
   }
 
+  /**
+   * Enlace de Firebase para que una cuenta de correo (proveedor "password") cree una contraseña nueva.
+   * null si Firebase no está configurado o falla. Nunca lanza errores.
+   */
+  async enlaceRestablecer(email: string): Promise<string | null> {
+    if (!this.app) return null;
+    try {
+      return await auth(this.app).generatePasswordResetLink(email);
+    } catch (e) {
+      this.log.warn(`No se pudo generar el enlace para restablecer ${email}: ${e.code ?? e.message}`);
+      return null;
+    }
+  }
+
   /** Borra al usuario de Firebase Authentication. Nunca lanza errores. */
   async borrarUsuario(uid: string) {
     if (!this.app) return;
