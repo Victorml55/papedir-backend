@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PaPedir API
-  version: 1.12.0
+  version: 1.12.1
   description: |
     Contrato de la API de PaPedir, plataforma de reparto a domicilio en Celaya, Gto.
 
@@ -4565,6 +4565,10 @@ components:
                   id: { type: string, format: uuid }
                   nombre: { type: string }
                   abierta: { type: boolean }
+                  categoria: { type: string, example: comida }
+                  telefono: { type: string, nullable: true, example: '4611234567' }
+                  direccion: { type: string, example: 'Av. Tecnológico 570, Centro, Celaya' }
+                  ubicacion: { $ref: '#/components/schemas/Coordenadas' }
             vehiculo:
               allOf: [{ $ref: '#/components/schemas/Vehiculo' }]
               nullable: true
