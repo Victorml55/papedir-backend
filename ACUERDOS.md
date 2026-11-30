@@ -126,7 +126,7 @@ El mock acepta cualquier token y devuelve los ejemplos del contrato (montos y co
 
 El mock **no guarda estado ni tiene Socket.IO**: sirve para construir pantallas. Los flujos entre apps y el tiempo real se prueban con el backend real desde la semana 5.
 
-**Versión vigente del contrato: 1.12.0** (`info.version` de `docs/openapi.yaml`). Las apps deben trabajar con esa misma copia en `papedir-frontend/docs/openapi.yaml`; si su rama tiene una versión anterior, la actualizan desde `main` antes de programar algo nuevo.
+**Versión vigente del contrato: 1.12.1** (`info.version` de `docs/openapi.yaml`). Las apps deben trabajar con esa misma copia en `papedir-frontend/docs/openapi.yaml`; si su rama tiene una versión anterior, la actualizan desde `main` antes de programar algo nuevo.
 
 ### Cómo se cambia el contrato
 
@@ -308,6 +308,8 @@ Aplica a direcciones del cliente, la tienda (registro, edición, solicitud de su
 **Cupones visibles y código en pedidos manuales (1.12.0):**
 - `GET /tiendas/{id}/cupones` devuelve los cupones que el cliente puede usar en esa tienda: los activos de la tienda y los de PaPedir (`deLaTienda = false`), dentro de su vigencia y sin agotar. Es solo para mostrarlos (tarjetas en el menú, chips en el checkout); `POST /pedidos/cotizar` sigue validando todo (compra mínima, usos por cliente, primer pedido).
 - Los pedidos manuales ahora llevan `codigoEntrega`. Lo ve la tienda que lo capturó (en la respuesta de `POST /pedidos/manual` y en el detalle) para compartirlo por WhatsApp o llamada con quien recibe; el repartidor lo pide al entregar igual que en los pedidos de la app. Los pedidos manuales creados antes de este cambio no tienen código y se entregan sin él.
+
+**Ficha de cuenta de tienda (1.12.1):** `GET /soporte/usuarios/{id}` regresa por cada tienda también `categoria`, `telefono`, `direccion` y `ubicacion`, para que soporte vea dónde está el negocio antes de aprobarlo.
 
 ### Estados del pedido
 

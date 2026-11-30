@@ -937,6 +937,9 @@ describe('PaPedir API', () => {
       expect((await api('post', '/tiendas/mias', 'tiendaNueva', { nombre: 'Otra', categoria: 'comida', direccion: 'Y', ubicacion: TIENDA }).expect(409)).body.error).toBe('CUENTA_PENDIENTE');
       const ficha = (await api('get', `/soporte/usuarios/${id.tienda}`, 'soporte')).body;
       expect(ficha.tiendas).toHaveLength(2);
+      // Soporte ve dónde está cada negocio antes de aprobarlo.
+      const pendiente = (await api('get', `/soporte/usuarios/${id.tiendaNueva}`, 'soporte').expect(200)).body;
+      expect(pendiente.tiendas[0]).toMatchObject({ nombre: 'Nueva', categoria: 'comida', direccion: 'X', ubicacion: { lat: TIENDA.lat, lng: TIENDA.lng } });
     });
   });
 

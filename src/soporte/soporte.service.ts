@@ -175,7 +175,11 @@ export class SoporteService {
       eliminadoEn: u.eliminadoEn,
       terminosVersion: u.terminosVersion,
       terminosAceptadosEn: u.terminosAceptadosEn,
-      tiendas: tiendas.map((t) => ({ id: t.id, nombre: t.nombre, abierta: t.abierta })),
+      // Datos del negocio para revisar el alta: dónde está y cómo contactarlo.
+      tiendas: tiendas.map((t) => ({
+        id: t.id, nombre: t.nombre, abierta: t.abierta, categoria: t.categoria, telefono: t.telefono,
+        direccion: t.direccion, ubicacion: { lat: Number(t.lat), lng: Number(t.lng) },
+      })),
       vehiculo: u.rol === 'repartidor' ? vistaVehiculo(await this.ds.getRepository(Vehiculo).findOneBy({ repartidorId: u.id })) : null,
       documentosCompletos: u.rol === 'repartidor' || u.rol === 'tienda' ? await this.documentos.completos(u) : null,
       // Repartidor: si está conectado ahora (soporte lo puede desconectar).
